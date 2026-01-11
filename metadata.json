@@ -1,0 +1,5 @@
+{
+  "name": "ChatGPT Code Extractor v1",
+  "description": "Process a ChatGPT conversations.json file to find and extract all code snippets. Allows viewing, copying, and downloading the extracted code files as a ZIP archive.",
+  "requestFramePermissions": []
+}

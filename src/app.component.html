@@ -1,0 +1,519 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 flex flex-col items-center p-4 sm:p-6 md:p-8 pb-24 relative transition-colors duration-300">
+  
+  <!-- Theme Transition Overlay -->
+  <div class="theme-transition-overlay" 
+       [class.theme-transition-active]="isTransitioning()"
+       [class.bg-white]="transitionTheme() === 'light'"
+       [class.bg-black]="transitionTheme() === 'dark'">
+    <div class="flex flex-col items-center gap-4">
+      <svg class="animate-spin h-12 w-12 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <div class="text-[10px] font-bold uppercase tracking-[0.4em] text-gray-500 animate-pulse">Switching Theme</div>
+    </div>
+  </div>
+
+  @if (!appReady()) {
+    <div class="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-gray-50/80 dark:bg-gray-900/80 backdrop-blur-md">
+      <svg class="animate-spin h-10 w-10 text-teal-500 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+      <p class="text-sm font-bold uppercase tracking-widest text-gray-500">{{ t('MESSAGES.LOADING_CONFIG') }}</p>
+    </div>
+  }
+
+  <main class="w-full max-w-7xl mx-auto flex flex-col flex-grow">
+    
+    <!-- Header -->
+    <header class="mb-4 w-full">
+      <div class="bg-white dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/50 rounded-xl p-3 sm:p-4 shadow-xl backdrop-blur-sm relative overflow-hidden group">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-teal-500/5 rounded-full blur-3xl group-hover:bg-teal-500/10 transition-colors duration-700"></div>
+        <div class="relative z-10 flex flex-row items-center justify-between gap-4 px-2">
+          <div class="flex-grow">
+            <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+              {{ t('APP.TITLE_PREFIX') }} <span class="text-teal-600 dark:text-teal-400">{{ t('APP.TITLE_CODE') }}</span> {{ t('APP.TITLE_SUFFIX') }} 
+              <span class="text-[9px] bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-gray-500 uppercase font-mono ml-2 align-middle">{{ t('APP.VERSION') }}</span>
+            </h1>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-tight mt-0.5">{{ t('APP.SUBTITLE') }}</p>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            @if (extractedFiles().length > 0 || processing() || error()) {
+              <button (click)="reset()" class="p-2.5 bg-red-50 dark:bg-red-900/20 hover:bg-red-500 hover:text-white dark:hover:bg-red-600 border border-red-200 dark:border-red-600 rounded-lg transition-all shadow-sm active:scale-95 text-red-600 dark:text-red-400 group/clear" title="Clear Session">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+              </button>
+            }
+            <button (click)="openInfoHub()" class="p-2.5 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-500 hover:text-white dark:hover:bg-teal-600 border border-teal-200 dark:border-teal-600 rounded-lg transition-all shadow-sm active:scale-95 text-teal-600 dark:text-teal-400 group/info" title="Documentation & Info">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    @if (processing()) {
+      <div class="flex-grow flex flex-col items-center justify-center text-center">
+        <svg class="animate-spin h-12 w-12 text-teal-500 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+        <p class="text-xl text-gray-600 dark:text-gray-300 font-medium">{{ t('MESSAGES.PROCESSING') }}</p>
+      </div>
+    } @else if (error()) {
+      <div class="flex-grow flex flex-col items-center justify-center text-center bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-500 rounded-lg p-8">
+        <p class="text-xl font-bold text-red-600 dark:text-red-300 mb-2">{{ t('MESSAGES.ERROR_TITLE') }}</p>
+        <p class="text-red-500 dark:text-red-400 mb-6 max-w-md">{{ error() }}</p>
+        <button (click)="reset()" class="px-6 py-2 bg-teal-600 dark:bg-teal-500 hover:bg-teal-700 dark:hover:bg-teal-600 text-white font-bold rounded-md transition-colors shadow-lg">Reset</button>
+      </div>
+    } @else if (showInfoHub()) {
+      <!-- Info Hub Panel -->
+      <div class="flex-grow flex flex-col bg-white dark:bg-gray-800/40 rounded-xl border border-gray-200 dark:border-gray-700 shadow-2xl p-6 relative overflow-hidden animate-in">
+        <div class="absolute top-4 right-4 flex gap-2 z-20">
+          @if (activeInfoTab() !== 'main') {
+            <button (click)="setInfoTab('main')" class="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+            </button>
+          }
+          <button (click)="closeInfoHub()" class="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/40 text-gray-500 dark:text-gray-400 hover:text-red-600 transition-colors shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="relative z-10 flex flex-col h-full">
+          @switch (activeInfoTab()) {
+            @case ('main') {
+              <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ t('INFO_HUB.HEADING') }}</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ t('INFO_HUB.SUBHEADING') }}</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-grow">
+                <button (click)="setInfoTab('usage')" class="flex flex-col items-center p-6 bg-teal-500/5 dark:bg-teal-500/10 border border-teal-500/10 dark:border-teal-500/20 rounded-xl hover:scale-[1.02] transition-all group text-center">
+                  <div class="w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center text-white mb-4 group-hover:rotate-12 transition-transform shadow-lg shadow-teal-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.25c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" /></svg>
+                  </div>
+                  <h3 class="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-sm">{{ t('INFO_HUB.CARD_USAGE_TITLE') }}</h3>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">{{ t('INFO_HUB.CARD_USAGE_DESC') }}</p>
+                </button>
+                <button (click)="setInfoTab('formatting')" class="flex flex-col items-center p-6 bg-purple-500/5 dark:bg-purple-500/10 border border-purple-500/10 dark:border-purple-500/20 rounded-xl hover:scale-[1.02] transition-all group text-center">
+                  <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white mb-4 group-hover:rotate-12 transition-transform shadow-lg shadow-purple-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" /></svg>
+                  </div>
+                  <h3 class="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-sm">{{ t('INFO_HUB.CARD_FORMAT_TITLE') }}</h3>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">{{ t('INFO_HUB.CARD_FORMAT_DESC') }}</p>
+                </button>
+                <button (click)="setInfoTab('application')" class="flex flex-col items-center p-6 bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/10 dark:border-amber-500/20 rounded-xl hover:scale-[1.02] transition-all group text-center">
+                  <div class="w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white mb-4 group-hover:rotate-12 transition-transform shadow-lg shadow-amber-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.67 2.67 0 0021 17.25l-5.83-5.83m-4.25 1.25L3 13.25 3 3l10.25 10.25-1.25 4.25z" /></svg>
+                  </div>
+                  <h3 class="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-sm">{{ t('INFO_HUB.CARD_APP_TITLE') }}</h3>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">{{ t('INFO_HUB.CARD_APP_DESC') }}</p>
+                </button>
+                <button (click)="setInfoTab('rules')" class="flex flex-col items-center p-6 bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/10 dark:border-blue-500/20 rounded-xl hover:scale-[1.02] transition-all group text-center">
+                  <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white mb-4 group-hover:rotate-12 transition-transform shadow-lg shadow-blue-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+                  </div>
+                  <h3 class="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-sm">{{ t('INFO_HUB.CARD_RULES_TITLE') }}</h3>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">{{ t('INFO_HUB.CARD_RULES_DESC') }}</p>
+                </button>
+              </div>
+            }
+            @case ('usage') {
+              <div class="flex-grow flex flex-col p-4">
+                <h2 class="text-xl font-bold text-teal-600 mb-6 border-b border-teal-500/10 pb-2 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.25c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" /></svg>
+                  User Guide
+                </h2>
+                <div class="space-y-8 pb-4">
+                  <section>
+                    <h3 class="text-sm font-extrabold uppercase tracking-widest text-gray-900 dark:text-white mb-3 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-teal-500 text-white flex items-center justify-center text-[10px]">1</span>Uploading Data</h3>
+                    <div class="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg border border-gray-100 dark:border-gray-700 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                      <p class="mb-3">Provide your ChatGPT export as a JSON file or ZIP archive.</p>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            }
+            @case ('application') {
+              <div class="flex-grow flex flex-col p-4 animate-in overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
+                <section class="mb-8">
+                  <h2 class="text-xl font-bold text-amber-600 mb-6 border-b border-amber-500/10 pb-2">Technical Dependencies</h2>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4">
+                    <div class="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg border border-gray-100 dark:border-gray-700 flex flex-col group">
+                      <h4 class="text-[10px] font-bold text-amber-600 uppercase mb-2">Framework</h4>
+                      <div class="text-sm font-bold text-gray-800 dark:text-white">Angular v21.0.8</div>
+                      <p class="text-[10px] text-gray-500 mt-1">Reactive standalone components & Signals.</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg border border-gray-100 dark:border-gray-700 flex flex-col group">
+                      <h4 class="text-[10px] font-bold text-amber-600 uppercase mb-2">Styling</h4>
+                      <div class="text-sm font-bold text-gray-800 dark:text-white">Tailwind CSS</div>
+                      <p class="text-[10px] text-gray-500 mt-1">Utility-first CSS for rapid UI development.</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg border border-gray-100 dark:border-gray-700 flex flex-col group">
+                      <h4 class="text-[10px] font-bold text-amber-600 uppercase mb-2">Logic</h4>
+                      <div class="text-sm font-bold text-gray-800 dark:text-white">TypeScript v5+</div>
+                      <p class="text-[10px] text-gray-500 mt-1">Strict typing for predictable data flow.</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg border border-gray-100 dark:border-gray-700 flex flex-col group">
+                      <h4 class="text-[10px] font-bold text-amber-600 uppercase mb-2">Archive</h4>
+                      <div class="text-sm font-bold text-gray-800 dark:text-white">JSZip v3.10.1</div>
+                      <p class="text-[10px] text-gray-500 mt-1">Client-side ZIP generation and processing.</p>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg border border-gray-100 dark:border-gray-700 flex flex-col group">
+                      <h4 class="text-[10px] font-bold text-amber-600 uppercase mb-2">Infrastructure</h4>
+                      <div class="text-sm font-bold text-gray-800 dark:text-white">ESM.sh CDN</div>
+                      <p class="text-[10px] text-gray-500 mt-1">Native module resolution and delivery.</p>
+                    </div>
+                  </div>
+                </section>
+                
+                <div class="p-4 bg-amber-500/5 rounded-lg border border-amber-500/10 mb-8">
+                  <h4 class="text-[10px] font-bold text-amber-600 uppercase mb-2">Author & Version</h4>
+                  <div class="flex justify-between items-center text-xs">
+                    <span class="font-medium text-gray-700 dark:text-gray-300">Mark Dyer (@MarkDyer)</span>
+                    <span class="font-mono text-amber-700 dark:text-amber-400">Build: 2026.01.0.4.38</span>
+                  </div>
+                </div>
+
+                <div class="p-6 bg-amber-500/5 rounded-lg border border-amber-500/10">
+                  <h4 class="text-[10px] font-bold text-amber-600 uppercase mb-3">Support the Developer</h4>
+                  <p class="text-[11px] leading-relaxed text-gray-600 dark:text-gray-400 italic">
+                    {{ t('INFO_HUB.SUPPORT_TEXT') }}
+                  </p>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    } @else if (extractedFiles().length === 0) {
+      <!-- Upload Area -->
+      <div (dragover)="$event.preventDefault(); isDragging.set(true)" 
+           (dragleave)="isDragging.set(false)" 
+           (drop)="handleFileDrop($event)" 
+           class="relative flex-grow flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-all bg-white dark:bg-transparent" 
+           [class.border-teal-500]="isDragging()" 
+           [class.bg-teal-50/20]="isDragging()" 
+           [class.dark:bg-gray-800]="isDragging()" 
+           [class.border-gray-300]="!isDragging()" 
+           [class.dark:border-gray-600]="!isDragging()">
+        <input type="file" id="fileInput" class="hidden" accept=".json,.zip" (change)="handleFileInput($event)">
+        <svg class="w-16 h-16 mb-4 text-gray-400 dark:text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" /></svg>
+        <p class="mb-2 text-xl font-semibold text-gray-600 dark:text-gray-300">
+          <label for="fileInput" class="text-teal-600 dark:text-teal-400 hover:text-teal-500 dark:hover:text-teal-300 font-semibold cursor-pointer">{{ t('MESSAGES.UPLOAD_PROMPT') }}</label> 
+          {{ t('MESSAGES.UPLOAD_DRAG') }}
+        </p>
+        <p class="text-sm text-gray-500 font-medium mb-6">{{ t('MESSAGES.UPLOAD_HINT') }}</p>
+        <button (click)="openInfoHub()" class="flex items-center gap-2 px-6 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-teal-500 hover:text-white dark:hover:bg-teal-600 border border-gray-200 dark:border-gray-700 rounded-full transition-all text-xs font-bold uppercase tracking-widest shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+          {{ t('INFO_HUB.TITLE') }}
+        </button>
+      </div>
+    } @else {
+      <!-- Dashboard -->
+      <div class="flex-grow flex flex-col md:flex-row gap-6 h-[75vh]">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-[40%] lg:w-[35%] flex flex-col bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-xl border border-gray-200 dark:border-gray-700">
+          <nav class="flex border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 flex-shrink-0">
+            <button (click)="setSidebarTab('active')" class="flex-1 px-1 py-3 text-[9px] font-bold uppercase transition-all border-b-2" [class.text-teal-600]="sidebarTab() === 'active'" [class.border-teal-500]="sidebarTab() === 'active'" [class.text-gray-400]="sidebarTab() !== 'active'" [class.border-transparent]="sidebarTab() !== 'active'">{{ t('TABS.ACTIVE') }}</button>
+            <button (click)="setSidebarTab('trash')" class="flex-1 px-1 py-3 text-[9px] font-bold uppercase transition-all border-b-2" [class.text-red-600]="sidebarTab() === 'trash'" [class.border-red-500]="sidebarTab() === 'trash'" [class.text-gray-400]="sidebarTab() !== 'trash'" [class.border-transparent]="sidebarTab() !== 'active'">{{ t('TABS.TRASH') }}</button>
+            <button (click)="setSidebarTab('registry')" class="flex-1 px-1 py-3 text-[9px] font-bold uppercase transition-all border-b-2" [class.text-amber-600]="sidebarTab() === 'registry'" [class.border-amber-500]="sidebarTab() === 'registry'" [class.text-gray-400]="sidebarTab() !== 'registry'" [class.border-transparent]="sidebarTab() !== 'active'">{{ t('TABS.REGISTRY') }}</button>
+            <button (click)="setSidebarTab('rules')" class="flex-1 px-1 py-3 text-[9px] font-bold uppercase transition-all border-b-2" [class.text-purple-600]="sidebarTab() === 'rules'" [class.border-purple-500]="sidebarTab() === 'rules'" [class.text-gray-400]="sidebarTab() !== 'rules'" [class.border-transparent]="sidebarTab() !== 'active'">{{ t('TABS.RULES') }}</button>
+            <button (click)="setSidebarTab('settings')" class="flex-1 px-1 py-3 text-[9px] font-bold uppercase transition-all border-b-2" [class.text-blue-600]="sidebarTab() === 'settings'" [class.border-blue-500]="sidebarTab() === 'settings'" [class.text-gray-400]="sidebarTab() !== 'settings'" [class.border-transparent]="sidebarTab() !== 'active'">{{ t('TABS.SETTINGS') }}</button>
+          </nav>
+          
+          @if (sidebarTab() === 'active' || sidebarTab() === 'trash') {
+            <div class="flex-shrink-0 space-y-4 px-4 pt-4 border-b border-gray-100 dark:border-gray-700 pb-4">
+              <div class="flex justify-between items-center">
+                <h2 class="text-[10px] font-extrabold text-gray-800 dark:text-white uppercase tracking-widest">{{ sidebarTab() === 'trash' ? t('FILTERS.TRASH_BIN') : t('FILTERS.ACTIVE_SNIPPETS') }}</h2>
+                <div class="flex items-center gap-2">
+                   <!-- Duplication Filter Button -->
+                   <button (click)="toggleDuplicateFilter()" 
+                           class="p-1 px-2 rounded-md border text-[9px] font-bold uppercase transition-all"
+                           [class.bg-amber-500]="showOnlyDuplicates()"
+                           [class.text-white]="showOnlyDuplicates()"
+                           [class.border-amber-600]="showOnlyDuplicates()"
+                           [class.bg-white]="!showOnlyDuplicates()"
+                           [class.dark:bg-gray-900]="!showOnlyDuplicates()"
+                           [class.text-gray-500]="!showOnlyDuplicates()"
+                           [class.border-gray-200]="!showOnlyDuplicates()"
+                           [class.dark:border-gray-700]="!showOnlyDuplicates()"
+                           title="Toggle Duplicate Filter">
+                     {{ t('FILTERS.DUPLICATES') }}
+                   </button>
+                   <span class="text-[10px] bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 font-bold px-2 py-0.5 rounded-full border border-teal-500/20">{{ filteredFiles().length }}</span>
+                </div>
+              </div>
+
+              <!-- Search Inputs -->
+              <div class="space-y-2">
+                <div class="flex gap-2">
+                  <div class="relative flex-[3]">
+                    <input type="text" [value]="searchTerm()" (input)="updateSearch($event)" [placeholder]="t('FILTERS.SEARCH_FILENAME')" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 pl-8 pr-4 text-[10px] focus:ring-1 focus:ring-teal-500 outline-none transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 absolute left-2.5 top-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                  </div>
+                  <input type="text" [value]="versionSearchTerm()" (input)="updateVersionSearch($event)" placeholder="v.." class="flex-[1] bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 px-2 text-[10px] focus:ring-1 focus:ring-teal-500 outline-none text-center">
+                </div>
+                
+                <input type="text" [value]="contentSearchTerm()" (input)="updateContentSearch($event)" placeholder="Search file content..." class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 px-3 text-[10px] focus:ring-1 focus:ring-teal-500 outline-none">
+
+                <div class="flex items-center gap-2">
+                  <select [value]="filterOperator()" (change)="updateNumericOperator($event)" class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 px-2 text-[10px] focus:ring-1 focus:ring-teal-500 outline-none text-gray-600 dark:text-gray-400 flex-grow">
+                    <option value="none">{{ t('FILTERS.RANGE_OFF') }}</option>
+                    <option value="=">=</option>
+                    <option value=">">></option>
+                    <option value="<"><</option>
+                    <option value="between">Range</option>
+                  </select>
+                  @if (filterOperator() !== 'none') {
+                    <input type="number" [value]="filterVal1()" (input)="updateVal1($event)" placeholder="ID.." class="w-14 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 px-2 text-[10px] focus:ring-1 focus:ring-teal-500 outline-none text-center">
+                    @if (filterOperator() === 'between') {
+                      <span class="text-[9px] text-gray-400">{{ t('FILTERS.RANGE_TO') }}</span>
+                      <input type="number" [value]="filterVal2()" (input)="updateVal2($event)" placeholder="ID.." class="w-14 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 px-2 text-[10px] focus:ring-1 focus:ring-teal-500 outline-none text-center">
+                    }
+                  }
+                </div>
+              </div>
+
+              <!-- Extensions -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[9px] uppercase font-bold text-gray-400">
+                  <span>Extensions</span>
+                  <div class="flex gap-2">
+                    <button (click)="selectAllExtensions()" class="hover:text-teal-500 transition-colors">All</button>
+                    <button (click)="clearExtensions()" class="hover:text-red-500 transition-colors">Clear</button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
+                  @for (ext of availableExtensions(); track ext) {
+                    <button (click)="toggleExtension(ext)" class="px-2 py-0.5 rounded text-[9px] font-bold transition-all border" [class.bg-teal-50]="selectedExtensions().has(ext)" [class.text-teal-600]="selectedExtensions().has(ext)" [class.border-teal-200]="selectedExtensions().has(ext)" [class.bg-white]="!selectedExtensions().has(ext)" [class.dark:bg-gray-900]="!selectedExtensions().has(ext)" [class.text-gray-500]="!selectedExtensions().has(ext)" [class.border-gray-200]="!selectedExtensions().has(ext)" [class.dark:border-gray-700]="!selectedExtensions().has(ext)">.{{ ext }}</button>
+                  }
+                </div>
+              </div>
+
+              <!-- Bulk Actions -->
+              <div class="flex items-center gap-2 pt-2">
+                <input type="checkbox" [checked]="isAllFilteredSelected()" (change)="toggleSelectAll()" class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-teal-600 dark:text-teal-500 bg-white dark:bg-gray-900 cursor-pointer flex-none">
+                <button (click)="bulkToggleDelete()" [disabled]="selectedForExport().size === 0" class="flex-grow flex items-center justify-center gap-1.5 px-2 py-1.5 font-bold rounded-md transition-all text-[10px] border shadow-sm" [class.bg-red-50]="sidebarTab() === 'active' && selectedForExport().size > 0" [class.text-red-600]="sidebarTab() === 'active' && selectedForExport().size > 0" [class.bg-teal-50]="sidebarTab() === 'trash' && selectedForExport().size > 0" [class.text-teal-600]="sidebarTab() === 'trash' && selectedForExport().size > 0" [class.bg-gray-100]="selectedForExport().size === 0" [class.dark:bg-gray-800]="selectedForExport().size === 0" [class.text-gray-400]="selectedForExport().size === 0"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.34 9m-4.72 0-.34-9M4.5 6.125h15m-1.875 0-.643 12.6c-.042.822-.71 1.475-1.533 1.475H8.551c-.824 0-1.491-.653-1.533-1.475l-.643-12.6m11.25 0V4.875A2.625 2.625 0 0 0 15 2.25h-6A2.625 2.625 0 0 0 6.375 4.875V6.125m12.75 0h-15.75" /></svg>{{ sidebarTab() === 'trash' ? t('BTNS.RESTORE') : t('BTNS.DELETE') }} ({{ selectedForExport().size }})</button>
+                <button (click)="downloadAllFiles()" [disabled]="selectedForExport().size === 0 || sidebarTab() === 'trash'" class="flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-600 dark:bg-teal-500 hover:bg-teal-700 text-white font-bold rounded-md transition-colors text-[10px] shadow-lg">
+                  {{ t('BTNS.DOWNLOAD_ZIP') }} ({{ selectedForExport().size }})
+                </button>
+              </div>
+            </div>
+            <div class="flex-grow overflow-y-auto px-1 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-600 hover:scrollbar-thumb-teal-500">
+              <ul class="space-y-0.5 pt-1">
+                @for (file of filteredFiles(); track file.id) {
+                  <li class="flex items-center gap-1 px-2 group">
+                    <input type="checkbox" [checked]="selectedForExport().has(file.id)" (change)="toggleExportSelection(file.id)" class="w-3.5 h-3.5 rounded border-gray-300 dark:border-gray-600 text-teal-600 dark:text-teal-500 bg-white dark:bg-gray-900 cursor-pointer">
+                    
+                    <!-- File Info Button -->
+                    <button (click)="selectFile(file)" class="flex-grow text-left p-1.5 rounded-md transition-colors flex items-center gap-2 text-sm min-w-0" [class.bg-teal-50]="file === selectedFile()">
+                       <div class="flex-shrink-0 w-6 h-6 rounded bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-[10px] font-mono group-hover:border-teal-500">{{ file.id }}</div>
+                       <div class="flex flex-col min-w-0 flex-grow">
+                          <span class="truncate text-[11px] font-medium">{{ file.filename }}</span>
+                          <div class="flex items-center gap-1 text-[9px] opacity-60 dark:opacity-40 font-mono font-medium">
+                            @if(file.version){<span>{{ file.version }}</span><span>•</span>}
+                            <span>{{ file.lineCount }} lines</span>
+                          </div>
+                       </div>
+                    </button>
+
+                    <!-- Row Actions (Trash Icon) -->
+                    <button (click)="toggleDelete(file.id)" 
+                            class="flex-shrink-0 p-1.5 rounded-md transition-all opacity-0 group-hover:opacity-100 hover:bg-red-50 dark:hover:bg-red-900/40 text-gray-400 hover:text-red-500" 
+                            [class.text-teal-500]="sidebarTab() === 'trash'"
+                            [class.hover:text-teal-600]="sidebarTab() === 'trash'"
+                            [class.hover:bg-teal-50]="sidebarTab() === 'trash'"
+                            [title]="sidebarTab() === 'trash' ? 'Restore' : 'Delete'">
+                      @if (sidebarTab() === 'trash') {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" /></svg>
+                      } @else {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.34 9m-4.72 0-.34-9M4.5 6.125h15m-1.875 0-.643 12.6c-.042.822-.71 1.475-1.533 1.475H8.551c-.824 0-1.491-.653-1.533-1.475l-.643-12.6m11.25 0V4.875A2.625 2.625 0 0 0 15 2.25h-6A2.625 2.625 0 0 0 6.375 4.875V6.125m12.75 0h-15.75" /></svg>
+                      }
+                    </button>
+                  </li>
+                } @empty { <li class="text-center py-10 px-4 text-gray-400 dark:text-gray-500 text-xs italic">{{ sidebarTab() === 'trash' ? t('MESSAGES.TRASH_EMPTY') : t('MESSAGES.ACTIVE_EMPTY') }}</li> }
+              </ul>
+            </div>
+          } @else if (sidebarTab() === 'registry') {
+            <div class="flex-grow flex flex-col p-4 space-y-4">
+              <textarea [value]="registryInput()" (input)="updateRegistryInput($event)" placeholder="ID: 1 Filename: app.ts" class="flex-grow bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md p-3 font-mono text-xs text-amber-700 dark:text-amber-200/80 resize-none outline-none focus:ring-1 focus:ring-amber-500"></textarea>
+              <button (click)="applyRegistry()" class="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-md transition-all text-[10px] uppercase shadow-lg">{{ t('BTNS.APPLY_REGISTRY') }}</button>
+            </div>
+          } @else if (sidebarTab() === 'rules') {
+            <div class="flex-grow flex flex-col p-4 space-y-4">
+              <div class="flex flex-col flex-grow"><div class="flex items-center justify-between mb-2"><label class="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest">{{ t('MESSAGES.RULES_ENGINE') }}</label><button (click)="toggleRulesHelp()" class="p-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" /></svg></button></div><textarea [value]="rulesInput()" (input)="updateRulesInput($event)" placeholder="DELETE | LINES < 10" class="flex-grow bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md p-3 font-mono text-xs text-purple-700 dark:text-purple-200/80 resize-none outline-none focus:ring-1 focus:ring-purple-500"></textarea></div>
+              <button (click)="applyRules()" class="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-md transition-all text-[10px] uppercase shadow-lg active:scale-95">{{ t('BTNS.APPLY_RULES') }}</button>
+            </div>
+          } @else if (sidebarTab() === 'settings') {
+            <div class="flex-grow flex flex-col p-4 space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
+              <!-- Context Settings -->
+              <section class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+                  <h3 class="text-[10px] font-bold text-gray-900 dark:text-white uppercase tracking-widest">{{ t('SETTINGS.CONTEXT_TITLE') }}</h3>
+                </div>
+                <p class="text-[10px] text-gray-500 leading-tight">{{ t('SETTINGS.CONTEXT_HINT') }}</p>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="flex flex-col gap-1.5">
+                    <label class="text-[9px] font-bold text-gray-400 uppercase">{{ t('SETTINGS.MESSAGES_BEFORE') }}</label>
+                    <input type="number" [value]="rawBeforeCount()" (input)="updateRawBefore($event)" class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 px-3 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition-all">
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label class="text-[9px] font-bold text-gray-400 uppercase">{{ t('SETTINGS.MESSAGES_AFTER') }}</label>
+                    <input type="number" [value]="rawAfterCount()" (input)="updateRawAfter($event)" class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-1.5 px-3 text-xs focus:ring-1 focus:ring-blue-500 outline-none transition-all">
+                  </div>
+                </div>
+              </section>
+
+              <!-- Download Suffix Settings -->
+              <section class="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                <div class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                  <h3 class="text-[10px] font-bold text-gray-900 dark:text-white uppercase tracking-widest">{{ t('SETTINGS.DOWNLOAD_SUFFIX') }}</h3>
+                </div>
+                <select [value]="downloadSuffix()" (change)="updateDownloadSuffix($event)" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md py-2 px-3 text-xs focus:ring-1 focus:ring-teal-500 outline-none text-gray-700 dark:text-gray-300 transition-all">
+                  <option value="none">None (filename.ext)</option>
+                  <option value="timestamp">Timestamp (YYMMDD-HHMM)</option>
+                  <option value="file id">File ID (#123)</option>
+                </select>
+              </section>
+            </div>
+          }
+        </aside>
+
+        <!-- Viewer -->
+        <section class="w-full md:w-[60%] lg:w-[65%] flex flex-col min-h-0">
+          @if (selectedFile(); as file) {
+            <div class="bg-white dark:bg-gray-800 rounded-lg flex flex-col flex-grow min-h-0 shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <!-- Primary Header Row (Tabs, Nav, Export Toggle) -->
+              <div class="flex justify-between border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 items-center pr-2 flex-shrink-0">
+                <div class="flex overflow-x-auto no-scrollbar">
+                  <button (click)="setTab('code')" class="px-5 py-2.5 text-[10px] font-bold uppercase transition-all border-b-2" [class.text-teal-600]="activeTab() === 'code'" [class.border-teal-500]="activeTab() === 'code'" [class.text-gray-400]="activeTab() !== 'code'">{{ t('TABS.CODE') }}</button>
+                  <button (click)="setTab('json')" class="px-5 py-2.5 text-[10px] font-bold uppercase transition-all border-b-2" [class.text-teal-600]="activeTab() === 'json'" [class.border-teal-500]="activeTab() === 'json'" [class.text-gray-400]="activeTab() !== 'json'">{{ t('TABS.JSON') }}</button>
+                  <button (click)="setTab('raw')" class="px-5 py-2.5 text-[10px] font-bold uppercase transition-all border-b-2" [class.text-teal-600]="activeTab() === 'raw'" [class.border-teal-500]="activeTab() === 'raw'" [class.text-gray-400]="activeTab() !== 'raw'">{{ t('TABS.RAW') }}</button>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                  <!-- Navigation Quick Controls -->
+                  <div class="flex items-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-md overflow-hidden shadow-sm">
+                    <button (click)="selectPrevious()" class="p-1.5 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-gray-500 hover:text-teal-600 dark:text-gray-400 transition-colors border-r border-gray-100 dark:border-gray-800" title="Previous Snippet">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <button (click)="selectNext()" class="p-1.5 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-gray-500 hover:text-teal-600 dark:text-gray-400 transition-colors" title="Next Snippet">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                  </div>
+
+                  <!-- Export Toggle -->
+                  <div class="flex items-center gap-2 pr-2">
+                    <button (click)="toggleExportSelection(file.id)" 
+                            class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+                            [class.bg-teal-600]="selectedForExport().has(file.id)"
+                            [class.bg-gray-200]="!selectedForExport().has(file.id)"
+                            [class.dark:bg-gray-700]="!selectedForExport().has(file.id)">
+                      <span class="pointer-events-none block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform"
+                            [class.translate-x-4]="selectedForExport().has(file.id)"
+                            [class.translate-x-1]="!selectedForExport().has(file.id)"></span>
+                    </button>
+                    <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider select-none">{{ t('BTNS.EXPORT_TOGGLE') }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Secondary Header Row (Snippet Details & Actions) -->
+              <header class="flex justify-between items-center p-3 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 flex-shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400 text-[9px] font-mono font-bold flex-shrink-0">#{{ file.id }}</span>
+                  <p class="font-mono text-sm text-gray-700 dark:text-teal-300 truncate font-semibold">{{ file.filename }}</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 ml-2">
+                  <!-- Copy Snippet -->
+                  <button (click)="copyCode()" class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded text-[10px] font-bold shadow-sm transition-colors hover:bg-gray-50 dark:hover:bg-gray-700" title="Copy to Clipboard">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
+                    {{ copyButtonText() }}
+                  </button>
+
+                  <!-- Download Snippet -->
+                  <button (click)="downloadFile(file)" class="p-2 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-500 hover:text-white dark:hover:bg-teal-600 border border-teal-200 dark:border-teal-600 rounded-lg transition-all shadow-sm text-teal-600 dark:text-teal-400" title="Download Snippet">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12l4.5 4.5m0 0l4.5-4.5M12 3v13.5" /></svg>
+                  </button>
+
+                  <!-- Trash / Restore -->
+                  @let isCurrentlyDeleted = isDeleted(file);
+                  <button (click)="toggleDelete(file.id)" 
+                          class="p-2 border rounded-lg transition-all shadow-sm"
+                          [class.bg-red-50]="!isCurrentlyDeleted"
+                          [class.dark:bg-red-900/20]="!isCurrentlyDeleted"
+                          [class.border-red-200]="!isCurrentlyDeleted"
+                          [class.dark:border-red-600]="!isCurrentlyDeleted"
+                          [class.text-red-600]="!isCurrentlyDeleted"
+                          [class.dark:text-red-400]="!isCurrentlyDeleted"
+                          [class.hover:bg-red-500]="!isCurrentlyDeleted"
+                          [class.hover:text-white]="!isCurrentlyDeleted"
+                          [class.bg-teal-50]="isCurrentlyDeleted"
+                          [class.dark:bg-teal-900/20]="isCurrentlyDeleted"
+                          [class.border-teal-200]="isCurrentlyDeleted"
+                          [class.dark:border-teal-600]="isCurrentlyDeleted"
+                          [class.text-teal-600]="isCurrentlyDeleted"
+                          [class.dark:text-teal-400]="isCurrentlyDeleted"
+                          [class.hover:bg-teal-500]="isCurrentlyDeleted"
+                          [class.hover:text-white]="isCurrentlyDeleted"
+                          [title]="isCurrentlyDeleted ? 'Restore from Trash' : 'Move to Trash'">
+                    @if (isCurrentlyDeleted) {
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" /></svg>
+                    } @else {
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.34 9m-4.72 0-.34-9M4.5 6.125h15m-1.875 0-.643 12.6c-.042.822-.71 1.475-1.533 1.475H8.551c-.824 0-1.491-.653-1.533-1.475l-.643-12.6m11.25 0V4.875A2.625 2.625 0 0 0 15 2.25h-6A2.625 2.625 0 0 0 6.375 4.875V6.125m12.75 0h-15.75" /></svg>
+                    }
+                  </button>
+                </div>
+              </header>
+
+              <!-- Deletion Banner -->
+              @if (isDeleted(file)) {
+                <div class="px-4 py-2 bg-purple-100 dark:bg-purple-900/40 border-b border-purple-200 dark:border-purple-700/50 flex items-center justify-between text-xs animate-in">
+                  <div class="flex items-center gap-2 text-purple-800 dark:text-purple-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /></svg>
+                    <span class="font-bold">{{ file.deletedByRule ? t('MESSAGES.DELETED_BY_RULE') : 'Manually Trashed' }}</span>
+                    @if (file.deletedByRule) { <span class="font-mono opacity-80 italic">{{ file.deletionReason }}</span> }
+                  </div>
+                </div>
+              }
+
+              <div class="overflow-auto p-4 flex-grow bg-gray-50 dark:bg-gray-900 m-2 rounded shadow-inner scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
+                <pre class="text-[11px] font-mono leading-relaxed whitespace-pre font-medium" [class.text-gray-700]="theme() === 'light'" [class.dark:text-gray-300]="theme() === 'dark'"><code>@switch (activeTab()) {
+                  @case ('code') { {{ file.content }} }
+                  @case ('json') { {{ file.originalJson }} }
+                  @case ('raw') { {{ file.conversationContext }} }
+                }</code></pre>
+              </div>
+            </div>
+          } @else {
+            <div class="flex-grow flex items-center justify-center bg-white dark:bg-gray-800 rounded-lg text-gray-400 dark:text-gray-500 border border-gray-200 dark:border-gray-700 shadow-inner italic"><p class="text-[10px] uppercase tracking-widest opacity-60">{{ t('MESSAGES.PREVIEW_SELECT') }}</p></div>
+          }
+        </section>
+      </div>
+    }
+  </main>
+
+  <!-- Footer -->
+  <footer class="fixed bottom-0 left-0 w-full border-t border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md z-50">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-8 py-4 flex flex-col items-center gap-3">
+      <div class="flex items-center gap-3">
+        <p class="text-[8px] uppercase font-medium tracking-[0.3em] text-gray-400 dark:text-gray-500">{{ t('APP.FOOTER') }}</p>
+        <a href="https://buymeacoffee.com/markdyer" target="_blank" rel="noopener" 
+           class="flex items-center gap-1.5 px-3 py-1 bg-[#FFDD00] hover:bg-[#FFCC00] text-black text-[9px] font-bold rounded-md transition-all shadow-md group border border-amber-400/20"
+           title="Your support is encouragement. Thank you." alt="Your support is encouragement. Thank you.">
+          <svg class="h-3 w-3 fill-current" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M127.1 146.5c1.3 7.7 8 13.5 16 13.5h165.4c8.1 0 14.9-5.8 16.2-13.5l3.9-22.5c2.9-17-10.1-32-27.3-32H150.5c-17.2 0-30.2 15-27.3 32l3.9 22.5zm310.8 77.2L382 112.4c-9.5-18.7-28.7-30.4-49.7-30.4H150.5C118.3 82 92.5 106.8 88.5 138.8l-18.8 141c-3.7 27.6 15.6 52.8 43.1 56.4 2.8.4 5.7.6 8.5.6H137l14.1 106.3c3.7 27.6 28.9 46.8 56.4 43.1 27.6-3.7 46.8-28.9 43.1-56.4l-14.1-106.3h106.1c27.8 0 50.4-22.6 50.4-50.4 0-14.2-6-27.1-15.6-36.2l4.9-28.6c1.3-7.7 8-13.5 16-13.5 17.2 0 30.2-15 27.3-32l-3.9-22.5zm-140 106.3H121.3c-11 0-20.3-8.1-21.8-19.1l-18.8-141c-1.6-11.8 7.5-22.4 19.3-24 1-.1 2.1-.2 3.1-.2h182.2c11.2 0 20.3 9.1 20.3 20.3 0 1.2-.1 2.3-.3 3.5l-20.1 117.2c-1.8 10.7-11.1 18.3-21.9 18.3l-.2 25h.2c11.2 0 20.3 9.1 20.3 20.3 0 11.2-9.1 20.3-20.3 20.3h-.2z"/></svg>
+          Buy a coffee
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Theme Toggle -->
+  <div class="fixed bottom-24 right-6 z-50">
+    <button (click)="toggleTheme()" class="flex items-center justify-center w-12 h-12 bg-white dark:bg-gray-800 border-2 border-teal-500 dark:border-teal-400 text-teal-600 dark:text-teal-400 rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 group">
+      @if (theme() === 'dark') {
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M3 12h2.25m.386-6.364 1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M3 12h2.25m.386-6.364 1.591-1.591M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z" /></svg>
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" /></svg>
+      }
+    </button>
+  </div>
+</div>

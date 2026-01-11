@@ -1,0 +1,88 @@
+{
+  "APP": {
+    "TITLE_PREFIX": "ChatGPT",
+    "TITLE_CODE": "Code",
+    "TITLE_SUFFIX": "Extractor",
+    "SUBTITLE": "Quickly isolate and export snippets from your ChatGPT backup (ZIP or JSON).",
+    "VERSION": "v0.4.38",
+    "FOOTER": "Mark Dyer (Jan 2026)"
+  },
+  "TABS": {
+    "ACTIVE": "Active",
+    "TRASH": "Trash",
+    "REGISTRY": "Registry",
+    "RULES": "Rules",
+    "SETTINGS": "Settings",
+    "CODE": "Code",
+    "JSON": "Snippet JSON",
+    "RAW": "Context (Raw)"
+  },
+  "BTNS": {
+    "CLEAR_SESSION": "Clear Session",
+    "COPY": "Copy",
+    "COPIED": "Copied!",
+    "DOWNLOAD": "Download File",
+    "EXPORT_TRASH": "Export Trash",
+    "APPLY_REGISTRY": "Apply Registry",
+    "APPLY_RULES": "Apply Rules",
+    "RESTORE": "Restore",
+    "DELETE": "Delete",
+    "DOWNLOAD_ZIP": "ZIP",
+    "GOT_IT": "Got it!",
+    "VIEW_DOCS": "View full documentation →",
+    "EXPORT_TOGGLE": "Export"
+  },
+  "MESSAGES": {
+    "LOADING_CONFIG": "Loading Configuration...",
+    "UPLOAD_PROMPT": "Click to upload",
+    "UPLOAD_DRAG": "or drag and drop",
+    "UPLOAD_HINT": "Accepts conversations.json or the full export ZIP archive.",
+    "PROCESSING": "Processing backup...",
+    "ERROR_TITLE": "Error",
+    "ERROR_FALLBACK": "Failed to process file. Ensure it is a valid ChatGPT export.",
+    "ERROR_UNSUPPORTED": "Unsupported file format. Please upload conversations.json or the full ChatGPT export ZIP.",
+    "ERROR_CONFIG_LOADING": "System configuration is still loading. Please try again in a moment.",
+    "TRASH_EMPTY": "Trash is empty. No files matching current search filters.",
+    "ACTIVE_EMPTY": "No active snippets found matching filters.",
+    "PREVIEW_SELECT": "Select a snippet to preview",
+    "REGISTRY_TITLE": "Registry",
+    "RULES_ENGINE": "Rules Engine",
+    "RULES_DOCS": "Rules Engine Documentation",
+    "RULES_SYNTAX": "Basic Syntax:",
+    "OPERATOR_NOTES": "Operator Notes",
+    "DELETED_BY_RULE": "Rule Match:"
+  },
+  "FILTERS": {
+    "SEARCH_FILENAME": "Filenames...",
+    "SEARCH_CONTENT": "Content search...",
+    "ID_RANGE": "ID Range",
+    "RANGE_OFF": "Filter Off",
+    "RANGE_TO": "to",
+    "TRASH_BIN": "Trash Bin",
+    "ACTIVE_SNIPPETS": "Active Snippets",
+    "HIDE_SHORT": "Filter short files",
+    "DUPLICATES": "Duplicates"
+  },
+  "SETTINGS": {
+    "CONTEXT_TITLE": "Conversation Context",
+    "MESSAGES_BEFORE": "Messages Before Code",
+    "MESSAGES_AFTER": "Messages After Code",
+    "CONTEXT_HINT": "Adjust these values to see more or less of the chat surrounding a snippet in the 'Context' view.",
+    "DOWNLOAD_SUFFIX": "Download Suffix"
+  },
+  "INFO_HUB": {
+    "TITLE": "Documentation & Info",
+    "HEADING": "Information Hub",
+    "SUBHEADING": "Learn how to get the most out of your code extraction process.",
+    "CARD_USAGE_TITLE": "How to Use",
+    "CARD_USAGE_DESC": "Simple guide to exporting and processing your chat history.",
+    "CARD_FORMAT_TITLE": "Code Formatting",
+    "CARD_FORMAT_DESC": "Best practices for writing code that the extractor can identify.",
+    "CARD_APP_TITLE": "Application Details",
+    "CARD_APP_DESC": "Dependencies, versioning, and technical architecture.",
+    "CARD_RULES_TITLE": "Rules Engine",
+    "CARD_RULES_DESC": "How the smart filtering and naming systems work.",
+    "APP_DETAILS": "Technical Dependencies",
+    "SUPPORT_TEXT": "If you’ve found my small software tools helpful or if they’ve saved you a bit of time today, consider buying me a coffee. These applications are passion projects that I enjoy building and sharing for free, but they do require consistent time and resources to maintain, update, and host. Your support directly fuels the development of new features and helps keep these tools accessible to everyone without intrusive ads or paywalls. Every 'coffee' is more than just a caffeine boost—it is a vote of confidence that encourages me to keep refining my current projects and brainstorming the next useful tool. Whether it’s a one-time gift or a small recurring gesture, your generosity allows me to dedicate more hours to coding and supporting the community. Thank you for being part of the journey and for helping me keep the servers running!"
+  }
+}

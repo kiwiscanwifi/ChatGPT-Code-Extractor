@@ -1,0 +1,28 @@
+{
+  "language_map": {
+    "javascript": "js",
+    "typescript": "ts",
+    "python": "py",
+    "html": "html",
+    "css": "css",
+    "scss": "scss",
+    "java": "java",
+    "csharp": "cs",
+    "cpp": "cpp",
+    "ruby": "rb",
+    "go": "go",
+    "rust": "rs",
+    "shell": "sh",
+    "bash": "sh",
+    "json": "json",
+    "xml": "xml",
+    "yaml": "yml",
+    "markdown": "md",
+    "php": "php",
+    "sql": "sql",
+    "r": "r",
+    "swift": "swift",
+    "kotlin": "kt"
+  },
+  "default_extension": "txt"
+}
